@@ -4,6 +4,14 @@
 привычками и календарём. Интерфейс собран по архитектуре
 **Feature-Sliced Design**, backend — Route Handlers и SQLite.
 
+![Login](./assets/login.png)
+
+![Dashboard](./assets/dashboard.png)
+
+![News](./assets/news.png)
+
+![Taro](./assets/taro.png)
+
 ## Стек
 
 - Next.js 16.5 (App Router, React 19, TypeScript)
@@ -81,6 +89,7 @@ OpenCollection 1.0.0). Содержит все эндпоинты API:
 - **Extras**: гороскоп, Таро (1 карта/день), кубик (бросок + история)
 
 Каждый запрос использует переменные:
+
 - `{{api}}` — базовый URL `http://localhost:3000/api`
 - `{{myday_session}}` — cookie сессии (автоматически подставляется Bruno)
 - `{{userId}}` — текущий userId
@@ -111,12 +120,12 @@ OpenCollection 1.0.0). Содержит все эндпоинты API:
 
 ### Авторизация
 
-| Метод | Путь | Назначение |
-| --- | --- | --- |
-| `POST` | `/api/auth/register` | Создать профиль и сессию |
-| `POST` | `/api/auth/login` | Войти по email и паролю |
-| `POST` | `/api/auth/logout` | Выйти и удалить сессию |
-| `GET` | `/api/auth/me` | Текущий пользователь по cookie |
+| Метод  | Путь                 | Назначение                     |
+| ------ | -------------------- | ------------------------------ |
+| `POST` | `/api/auth/register` | Создать профиль и сессию       |
+| `POST` | `/api/auth/login`    | Войти по email и паролю        |
+| `POST` | `/api/auth/logout`   | Выйти и удалить сессию         |
+| `GET`  | `/api/auth/me`       | Текущий пользователь по cookie |
 
 ```bash
 curl -c cookies.txt -X POST http://localhost:3000/api/auth/login \
@@ -128,52 +137,52 @@ curl -b cookies.txt http://localhost:3000/api/auth/me
 
 ### Пользователи
 
-| Метод | Путь | Назначение |
-| --- | --- | --- |
-| `GET` | `/api/users` | Список профилей текущего пользователя |
-| `GET` | `/api/users/:id` | Профиль по ID (только свой) |
-| `PATCH` | `/api/users/:id` | Обновить профиль |
-| `DELETE` | `/api/users/:id` | Удалить свой профиль |
+| Метод    | Путь             | Назначение                            |
+| -------- | ---------------- | ------------------------------------- |
+| `GET`    | `/api/users`     | Список профилей текущего пользователя |
+| `GET`    | `/api/users/:id` | Профиль по ID (только свой)           |
+| `PATCH`  | `/api/users/:id` | Обновить профиль                      |
+| `DELETE` | `/api/users/:id` | Удалить свой профиль                  |
 
 ### Привычки
 
-| Метод | Путь | Назначение |
-| --- | --- | --- |
-| `GET` | `/api/habits` | Список привычек текущего пользователя |
-| `POST` | `/api/habits` | Создать привычку |
-| `GET` | `/api/habits/:id` | Профиль привычки |
-| `PUT` | `/api/habits/:id/checkins/:date` | Отметка за день (completed/note) |
-| `GET` | `/api/habits/:id/checkins` | История отметок с фильтром дат |
-| `DELETE` | `/api/habits/:id` | Удалить привычку |
+| Метод    | Путь                             | Назначение                            |
+| -------- | -------------------------------- | ------------------------------------- |
+| `GET`    | `/api/habits`                    | Список привычек текущего пользователя |
+| `POST`   | `/api/habits`                    | Создать привычку                      |
+| `GET`    | `/api/habits/:id`                | Профиль привычки                      |
+| `PUT`    | `/api/habits/:id/checkins/:date` | Отметка за день (completed/note)      |
+| `GET`    | `/api/habits/:id/checkins`       | История отметок с фильтром дат        |
+| `DELETE` | `/api/habits/:id`                | Удалить привычку                      |
 
 ### Календарь
 
-| Метод | Путь | Назначение |
-| --- | --- | --- |
-| `GET` | `/api/calendar/day` | Сводка дня с привычками и событиями |
-| `POST` | `/api/calendar/events` | Создать событие |
-| `PATCH` | `/api/calendar/events/:id` | Обновить событие (всегда очищает время при all-day) |
-| `DELETE` | `/api/calendar/events/:id` | Удалить событие |
+| Метод    | Путь                       | Назначение                                          |
+| -------- | -------------------------- | --------------------------------------------------- |
+| `GET`    | `/api/calendar/day`        | Сводка дня с привычками и событиями                 |
+| `POST`   | `/api/calendar/events`     | Создать событие                                     |
+| `PATCH`  | `/api/calendar/events/:id` | Обновить событие (всегда очищает время при all-day) |
+| `DELETE` | `/api/calendar/events/:id` | Удалить событие                                     |
 
 ### Новости
 
-| Метод | Путь | Назначение |
-| --- | --- | --- |
-| `GET` | `/api/news` | Лента новостей с фильтром даты и лимитом |
-| `GET` | `/api/news/reactions/:articleId` | Текущая реакция и адаптация |
-| `PUT` | `/api/news/reactions/:articleId` | Сохранить реакцию (like/dislike) |
-| `DELETE` | `/api/news/reactions/:articleId` | Удалить реакцию |
-| `GET` | `/api/news/adaptation` | Веса тем и объяснение изменений подборки |
-| `DELETE` | `/api/news/adaptation` | Сбросить адаптацию (удалить все реакции) |
+| Метод    | Путь                             | Назначение                               |
+| -------- | -------------------------------- | ---------------------------------------- |
+| `GET`    | `/api/news`                      | Лента новостей с фильтром даты и лимитом |
+| `GET`    | `/api/news/reactions/:articleId` | Текущая реакция и адаптация              |
+| `PUT`    | `/api/news/reactions/:articleId` | Сохранить реакцию (like/dislike)         |
+| `DELETE` | `/api/news/reactions/:articleId` | Удалить реакцию                          |
+| `GET`    | `/api/news/adaptation`           | Веса тем и объяснение изменений подборки |
+| `DELETE` | `/api/news/adaptation`           | Сбросить адаптацию (удалить все реакции) |
 
 ### Extras (развлекательный контент)
 
-| Метод | Путь | Назначение |
-| --- | --- | --- |
-| `GET` | `/api/extras/horoscope` | Гороскоп дня по знаку зодиака |
-| `GET/POST` | `/api/extras/tarot` | Карта Таро (1 карта на пользователя+день) |
-| `GET` | `/api/extras/dice` | История бросков кубика за день |
-| `POST` | `/api/extras/dice` | Сделать новый бросок кубика |
+| Метод      | Путь                    | Назначение                                |
+| ---------- | ----------------------- | ----------------------------------------- |
+| `GET`      | `/api/extras/horoscope` | Гороскоп дня по знаку зодиака             |
+| `GET/POST` | `/api/extras/tarot`     | Карта Таро (1 карта на пользователя+день) |
+| `GET`      | `/api/extras/dice`      | История бросков кубика за день            |
+| `POST`     | `/api/extras/dice`      | Сделать новый бросок кубика               |
 
 ## Внешние RSS-ленты
 
