@@ -32,7 +32,7 @@ export interface ZodiacSign {
   symbol: string
 }
 
-const ZODIAC: ZodiacSign[] = [
+export const ZODIAC_SIGNS: ZodiacSign[] = [
   { key: 'capricorn', name: 'Козерог', symbol: '♑' },
   { key: 'aquarius', name: 'Водолей', symbol: '♒' },
   { key: 'pisces', name: 'Рыбы', symbol: '♓' },
@@ -123,7 +123,7 @@ export function getZodiacSign(birthDate: string): ZodiacSign {
     }
   }
 
-  return ZODIAC[index]
+  return ZODIAC_SIGNS[index]
 }
 
 export function addDays(date: string, delta: number): string {
@@ -164,6 +164,28 @@ export function formatDateShort(date: string): string {
 export function formatMonth(date: string): string {
   const { year, month } = parseDateParts(date)
   return MONTH_FORMATTER.format(new Date(Date.UTC(year, month - 1, 1)))
+}
+
+const PUBLISHED_FORMATTER = new Intl.DateTimeFormat('ru-RU', {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+/** Понятная отметка времени публикации новости. */
+export function formatPublishedAt(value: string | null): string {
+  if (!value) return 'дата не указана'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return 'дата не указана'
+
+  const diffMs = Date.now() - date.getTime()
+  if (diffMs >= 0 && diffMs < 60 * 60 * 1000) {
+    const minutes = Math.max(1, Math.round(diffMs / 60000))
+    return `${minutes} мин назад`
+  }
+
+  return PUBLISHED_FORMATTER.format(date).replace(' г.', '')
 }
 
 export function getGreeting(now = new Date()): string {

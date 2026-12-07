@@ -1,0 +1,30 @@
+info:
+  name: habits
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{api}}/habits"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+body:
+  type: json
+  data: |
+    {
+      "title": "",
+      "description": "",
+      "daysOfWeek": [1, 2, 3, 4, 5],
+      "color": "#8b5cf6",
+      "icon": "🧘"
+    }

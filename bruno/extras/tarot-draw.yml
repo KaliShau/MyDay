@@ -1,0 +1,29 @@
+info:
+  name: extras/tarot/draw
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{api}}/extras/tarot"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+
+    - name: Cookie
+      value: "{{myday_session}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+body:
+  type: json
+  data: |
+    {
+      "date": ""
+    }

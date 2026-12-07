@@ -1,0 +1,19 @@
+info:
+  name: calendar/events
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{api}}/calendar/day"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

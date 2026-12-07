@@ -1,0 +1,31 @@
+info:
+  name: Register
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{api}}/auth/register"
+  headers:
+    - name: Content-Type
+      value: application/json
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+body:
+  type: json
+  data: |
+    {
+      "name": "",
+      "email": "",
+      "password": "",
+      "birthDate": "",
+      "timezone": "Europe/Moscow",
+      "locale": "ru-RU",
+      "interests": []
+    }

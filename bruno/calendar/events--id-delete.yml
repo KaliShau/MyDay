@@ -1,0 +1,16 @@
+info:
+  name: calendar/events/:id
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{api}}/calendar/events/{{articleId}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

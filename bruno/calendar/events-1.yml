@@ -1,0 +1,30 @@
+info:
+  name: calendar/events
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{api}}/calendar/events"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+body:
+  type: json
+  data: |
+    {
+      "title": "",
+      "date": "",
+      "startTime": "",
+      "endTime": "",
+      "location": ""
+    }

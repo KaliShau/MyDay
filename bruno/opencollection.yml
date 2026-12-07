@@ -1,0 +1,45 @@
+opencollection: 1.0.0
+
+info:
+  name: MyDay
+  type: collection
+  seq: 1
+
+variable:
+  - name: api
+    value: http://localhost:3000/api
+  - name: myday_session
+    value: ""
+  - name: userId
+    value: ""
+  - name: habitId
+    value: ""
+  - name: articleId
+    value: ""
+  - name: date
+    value: ""
+
+request:
+  variables:
+    - name: api
+      value: http://localhost:3000/api
+    - name: myday_session
+      value: ""
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git
+    presets:
+      request:
+        type: http
+        url: "{{api}}"

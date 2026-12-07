@@ -1,0 +1,31 @@
+info:
+  name: users
+  type: http
+  seq: 3
+
+http:
+  method: PATCH
+  url: "{{api}}/users/{{userId}}"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+body:
+  type: json
+  data: |
+    {
+      "name": "",
+      "email": "",
+      "birthDate": "",
+      "timezone": "Europe/Moscow",
+      "locale": "ru-RU",
+      "interests": []
+    }

@@ -83,6 +83,53 @@ const MIGRATIONS: string[] = [
   CREATE INDEX sessions_user_id_idx ON sessions(user_id);
   CREATE INDEX sessions_expires_at_idx ON sessions(expires_at);
   `,
+  `
+  CREATE TABLE news_reactions (
+    user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    article_id  TEXT NOT NULL,
+    reaction    TEXT NOT NULL CHECK (reaction IN ('like', 'dislike')),
+    title       TEXT NOT NULL,
+    source      TEXT NOT NULL,
+    url         TEXT NOT NULL,
+    topics      TEXT NOT NULL DEFAULT '[]',
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL,
+    PRIMARY KEY (user_id, article_id)
+  );
+
+  CREATE INDEX news_reactions_user_idx ON news_reactions(user_id);
+
+  CREATE TABLE news_preferences (
+    user_id     TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    weights     TEXT NOT NULL DEFAULT '{}',
+    updated_at  TEXT NOT NULL
+  );
+
+  CREATE TABLE news_cache (
+    source_id   TEXT PRIMARY KEY,
+    payload     TEXT NOT NULL,
+    fetched_at  TEXT NOT NULL
+  );
+
+  CREATE TABLE tarot_draws (
+    user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    date        TEXT NOT NULL,
+    card_key    TEXT NOT NULL,
+    reversed    INTEGER NOT NULL DEFAULT 0,
+    created_at  TEXT NOT NULL,
+    PRIMARY KEY (user_id, date)
+  );
+
+  CREATE TABLE dice_rolls (
+    id          TEXT PRIMARY KEY,
+    user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    date        TEXT NOT NULL,
+    value       INTEGER NOT NULL CHECK (value BETWEEN 1 AND 6),
+    created_at  TEXT NOT NULL
+  );
+
+  CREATE INDEX dice_rolls_user_date_idx ON dice_rolls(user_id, date);
+  `,
 ]
 
 declare global {

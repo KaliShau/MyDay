@@ -59,8 +59,34 @@ MYDAY_DB_PATH=/tmp/myday.db pnpm dev
 - Привычки: создание, расписание по дням недели, отметка/снятие отметки.
 - Календарь: создание и удаление событий выбранного дня.
 - Профиль: возраст, знак зодиака, интересы и их редактирование.
-- Плитки-заглушки для новостей, гороскопа, Таро и кубика.
-- Адаптивная сетка, тёмная тема, состояния загрузки и ошибки.
+- Новости с реальными RSS-лентами, дедупликация, скоринг по интересам и
+  вашей отметки «интересно» / «не интересно» с объяснением причин.
+- Гороскоп на выбранный день по знаку зодиака.
+- Таро: одна карта на пользователя+день (повторный запрос возвращает ту же карту).
+- Виртуальный кубик: история бросков по дням, последние 20 результатов в панели.
+- Адаптация подборки: веса тем на основе ваших отметок, showing reasons for
+  article ordering.
+- Сброс адаптации — удаление всех отметок и возврат к интересам профиля.
+
+## Bruno API Collection
+
+Коллекция запросов Bruno сохранена в `brino/opencollection.yml` (формат
+OpenCollection 1.0.0). Содержит все эндпоинты API:
+
+- **Auth**: register, login, logout, me
+- **Users**: список, просмотр/изменение/удаление профиля
+- **Habits**: создание, отметки, история, удаление
+- **Calendar**: события дня, создание/редактирование/удаление
+- **News**: получение ленты, реакции (like/dislike), адаптация, сброс
+- **Extras**: гороскоп, Таро (1 карта/день), кубик (бросок + история)
+
+Каждый запрос использует переменные:
+- `{{api}}` — базовый URL `http://localhost:3000/api`
+- `{{myday_session}}` — cookie сессии (автоматически подставляется Bruno)
+- `{{userId}}` — текущий userId
+- `{{habitId}}` — ID привычки
+- `{{articleId}}` — ID статьи новости
+- `{{date}}` — дата в формате YYYY-MM-DD
 
 ## Авторизация
 
@@ -100,165 +126,83 @@ curl -c cookies.txt -X POST http://localhost:3000/api/auth/login \
 curl -b cookies.txt http://localhost:3000/api/auth/me
 ```
 
-Регистрация принимает `name`, `email`, `password`, `birthDate` и,
-необязательно, `interests`, `timezone`, `locale`. Пароль — 8–128 символов.
-
-### Пользователь
+### Пользователи
 
 | Метод | Путь | Назначение |
 | --- | --- | --- |
-| `GET` | `/api/users` | Текущий профиль (массив из одного) |
-| `GET` | `/api/users/:id` | Свой профиль с возрастом и знаком зодиака |
-| `PATCH` | `/api/users/:id` | Обновить свой профиль/интересы |
-| `DELETE` | `/api/users/:id` | Удалить свой профиль и все его данные |
-
-```bash
-curl -b cookies.txt -X PATCH http://localhost:3000/api/users/<userId> \
-  -H 'content-type: application/json' \
-  -d '{"interests":["технологии","кино","путешествия"]}'
-```
-
-В ответах профиля дополнительно рассчитываются:
-
-- `age` — полное количество лет на сегодня;
-- `zodiac` — `{ key, name, symbol }` западного знака зодиака.
+| `GET` | `/api/users` | Список профилей текущего пользователя |
+| `GET` | `/api/users/:id` | Профиль по ID (только свой) |
+| `PATCH` | `/api/users/:id` | Обновить профиль |
+| `DELETE` | `/api/users/:id` | Удалить свой профиль |
 
 ### Привычки
 
 | Метод | Путь | Назначение |
 | --- | --- | --- |
-| `GET` | `/api/habits?includeArchived=true` | Привычки пользователя |
+| `GET` | `/api/habits` | Список привычек текущего пользователя |
 | `POST` | `/api/habits` | Создать привычку |
-| `GET` | `/api/habits/:id` | Одна привычка |
-| `PATCH` | `/api/habits/:id` | Изменить/архивировать (`{"archived": true}`) |
-| `DELETE` | `/api/habits/:id` | Удалить вместе с историей |
-| `GET` | `/api/habits/:id/checkins?from=&to=&limit=` | История отметок |
-| `PUT` | `/api/habits/:id/checkins/:date` | Отметить выбранный день (идемпотентно) |
-| `DELETE` | `/api/habits/:id/checkins/:date` | Снять отметку |
-
-Отметка хранится отдельно для пары **привычка + дата**. Поэтому при смене
-выбранного дня возвращаются ровно его отметки. Повторный `PUT` за ту же дату
-обновляет запись, а не создаёт дубль.
-
-```bash
-curl -b cookies.txt -X POST http://localhost:3000/api/habits \
-  -H 'content-type: application/json' \
-  -d '{"title":"Чтение 20 минут","daysOfWeek":[1,2,3,4,5]}'
-
-curl -b cookies.txt -X PUT \
-  http://localhost:3000/api/habits/<habitId>/checkins/2026-12-07 \
-  -H 'content-type: application/json' \
-  -d '{"completed":true,"note":"Глава 4"}'
-```
+| `GET` | `/api/habits/:id` | Профиль привычки |
+| `PUT` | `/api/habits/:id/checkins/:date` | Отметка за день (completed/note) |
+| `GET` | `/api/habits/:id/checkins` | История отметок с фильтром дат |
+| `DELETE` | `/api/habits/:id` | Удалить привычку |
 
 ### Календарь
 
 | Метод | Путь | Назначение |
 | --- | --- | --- |
-| `GET` | `/api/calendar/day?date=YYYY-MM-DD` | День: события, привычки, отметки, статистика |
-| `GET` | `/api/calendar/events?from=&to=` | События за период (до 500) |
+| `GET` | `/api/calendar/day` | Сводка дня с привычками и событиями |
 | `POST` | `/api/calendar/events` | Создать событие |
-| `GET` | `/api/calendar/events/:id` | Одно событие |
-| `PATCH` | `/api/calendar/events/:id` | Изменить событие |
+| `PATCH` | `/api/calendar/events/:id` | Обновить событие (всегда очищает время при all-day) |
 | `DELETE` | `/api/calendar/events/:id` | Удалить событие |
 
-`GET /api/calendar/day` возвращает:
+### Новости
 
-```json
-{
-  "data": {
-    "date": "2026-12-07",
-    "weekday": "понедельник",
-    "isToday": true,
-    "user": {
-      "id": "...",
-      "name": "Анна",
-      "age": 32,
-      "zodiac": { "key": "cancer", "name": "Рак", "symbol": "♋" }
-    },
-    "events": [],
-    "habits": [
-      {
-        "habit": {
-          "id": "...",
-          "title": "Чтение 20 минут",
-          "daysOfWeek": [1, 2, 3, 4, 5]
-        },
-        "scheduled": true,
-        "checkin": {
-          "date": "2026-12-07",
-          "completed": true,
-          "note": "Глава 4"
-        }
-      }
-    ],
-    "stats": {
-      "habitsTotal": 3,
-      "habitsScheduled": 2,
-      "habitsCompleted": 1,
-      "completionRate": 50
-    }
-  }
-}
-```
-
-## Схема данных
-
-### `users`
-
-| Поле | Тип | Описание |
+| Метод | Путь | Назначение |
 | --- | --- | --- |
-| `id` | UUID | Идентификатор |
-| `name` | string | Имя, 1–80 символов |
-| `email` | string \| null | Уникальный, обязателен для входа |
-| `password_hash` | string \| null | `scrypt`-хеш с солью |
-| `birth_date` | `YYYY-MM-DD` | Не в будущем, не раньше 1900-01-01 |
-| `timezone` | IANA | По умолчанию `UTC` |
-| `locale` | string | По умолчанию `ru-RU` |
-| `interests` | JSON-массив | До 20 интересов, без дублей |
+| `GET` | `/api/news` | Лента новостей с фильтром даты и лимитом |
+| `GET` | `/api/news/reactions/:articleId` | Текущая реакция и адаптация |
+| `PUT` | `/api/news/reactions/:articleId` | Сохранить реакцию (like/dislike) |
+| `DELETE` | `/api/news/reactions/:articleId` | Удалить реакцию |
+| `GET` | `/api/news/adaptation` | Веса тем и объяснение изменений подборки |
+| `DELETE` | `/api/news/adaptation` | Сбросить адаптацию (удалить все реакции) |
 
-### `sessions`
+### Extras (развлекательный контент)
 
-`id` (SHA-256 токена), `user_id`, `expires_at`, `created_at`. Просроченные
-сессии удаляются при создании новой.
+| Метод | Путь | Назначение |
+| --- | --- | --- |
+| `GET` | `/api/extras/horoscope` | Гороскоп дня по знаку зодиака |
+| `GET/POST` | `/api/extras/tarot` | Карта Таро (1 карта на пользователя+день) |
+| `GET` | `/api/extras/dice` | История бросков кубика за день |
+| `POST` | `/api/extras/dice` | Сделать новый бросок кубика |
 
-### `habits` и `habit_checkins`
+## Внешние RSS-ленты
 
-Привычка: `title` (1–100), `description`, `color` (`#RRGGBB`), `icon`,
-`days_of_week` (0 — воскресенье), `archived`. Отметка: `habit_id`, `date`,
-`completed`, `note`.
+Приложение получает новости из реальных RSS-лент, выбранных без API-ключей:
 
-### `calendar_events`
+- Lenta.ru — `https://lenta.ru/rss/news`
+- ТАСС — `https://tass.ru/rss/v2.xml`
+- Интерфакс — `https://www.interfax.ru/rss`
+- РБК — `https://rssexport.rbc.ru/rbcnews/news/30/full.rss`
+- Хабр — `https://habr.com/ru/rss/news/?fl=ru`
+- N + 1 — `https://nplus1.ru/rss`
+- Чемпионат — `https://www.championat.com/rss/news/`
 
-`title` (1–120), `date`, `start_time`/`end_time` (`HH:MM`, конец позже начала),
-`all_day`, необязательные `description`, `location`, `color`.
+Если источник временно недоступен — показывается сохранённая копия или
+сообщение об ошибке. Вымышленные новости не генерируются.
 
-## Структура кода (FSD)
+## Логика адаптации подборки
 
-```text
-src/app/                 Next.js: layout, страницы /, /login, Route Handlers
-src/views/               Страницы-слои: dashboard, login
-src/widgets/             Композитные блоки: шапка, сводка дня, панели
-src/features/            Действия: auth-by-email, logout, create-habit,
-                         toggle-habit-checkin, create/delete-calendar-event,
-                         edit-interests
-src/entities/            Типы сущностей: user, habit, calendar
-src/shared/              UI-кит, API-клиент, даты, cn
-src/server/              backend: db, auth, password, users, habits,
-                         calendar, http, validation
-src/proxy.ts             ранний редирект на /login без cookie
-scripts/seed.mjs         демо-данные
-scripts/api-smoke.mjs    интеграционная проверка API
-```
-
-Слой страниц назван `src/views`, а не `src/pages`, чтобы не конфликтовать с
-зарезервированной директорией Next.js.
+- Каждое «интересно» (+1), «не интересно» (−0.75) влияет на вес темы
+- Тема, совпавшая с интересом профиля, получает +3
+- Свежесть: до 6 часов — +2, до суток — +1
+- Максимум 4 материала одного источника в выдаче
+- Веса хранятся в SQLite и переживают перезагрузку
+- Сброс удаляет все реакции и возвращает подборку к интересам профиля
 
 ## Ограничения текущего этапа
 
 - SQLite-файл подходит для локального запуска; на serverless-хостинге нужен
   внешний диск или managed-БД (например, Postgres).
-- События не поддерживают повторения (RRULE) и напоминания.
-- Новости, гороскоп, Таро, кубик и адаптация подборки ещё не реализованы —
-  типы и плитки интерфейса оставлены расширяемыми.
-- Нет восстановления пароля и подтверждения email.
+- BBC Russian и The Village недоступны (таймаут при парсинге).
+- Гороскоп, Таро и кубик — развлекательный контент, а не предсказание и не совет.
+- Вымышленные новости не выдаются за реальные.

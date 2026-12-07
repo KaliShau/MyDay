@@ -1,0 +1,27 @@
+info:
+  name: habits/:id/checkins/:date
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{api}}/habits/{{habitId}}/checkins/{{date}}"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+body:
+  type: json
+  data: |
+    {
+      "completed": true,
+      "note": ""
+    }
