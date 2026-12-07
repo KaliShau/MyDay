@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { MIGRATIONS } from './migrations'
+import { MIGRATIONS } from './migrations.ts'
 
 const DEFAULT_DB_PATH = join(process.cwd(), 'data', 'myday.db')
 
@@ -63,5 +63,7 @@ export function inTransaction<T>(fn: () => T): T {
 }
 
 export function isUniqueViolation(error: unknown): boolean {
-  return error instanceof Error && /UNIQUE constraint failed/i.test(error.message)
+  return (
+    error instanceof Error && /UNIQUE constraint failed/i.test(error.message)
+  )
 }

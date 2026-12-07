@@ -4,7 +4,7 @@
  *
  * Скрипт идемпотентен: если в базе уже есть пользователи, ничего не меняет.
  */
-import { getDb, inTransaction } from '../src/server/db.ts'
+import { getDb, inTransaction } from '../src/server/db/index.ts'
 import { hashPassword } from '../src/server/password.ts'
 
 const DEMO_EMAIL = 'demo@myday.local'

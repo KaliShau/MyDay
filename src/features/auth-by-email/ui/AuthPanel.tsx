@@ -34,7 +34,6 @@ export function AuthPanel() {
           </button>
         ))}
       </div>
-
       {mode === 'login' ? <LoginForm /> : <RegisterForm />}
     </div>
   )
