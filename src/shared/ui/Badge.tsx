@@ -1,25 +1,20 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/cn'
-import { getInitials } from '@/shared/lib/date'
 
-const TONES = {
+export const TONES = {
   accent: 'bg-accent-soft text-accent',
   green: 'bg-emerald-soft text-emerald',
   amber: 'bg-amber-soft text-amber',
   neutral: 'bg-surface-muted text-muted',
 } as const
 
-export type BadgeTone = keyof typeof TONES
-
-export function Badge({
-  children,
-  tone = 'neutral',
-  className,
-}: {
+type BadgeTone = keyof typeof TONES
+type TypeBadge = {
   children: ReactNode
   tone?: BadgeTone
   className?: string
-}) {
+}
+export function Badge({ children, tone = 'neutral', className }: TypeBadge) {
   return (
     <span
       className={cn(
@@ -29,35 +24,6 @@ export function Badge({
       )}
     >
       {children}
-    </span>
-  )
-}
-
-export function Avatar({
-  name,
-  size = 'md',
-  className,
-}: {
-  name: string
-  size?: 'sm' | 'md' | 'lg'
-  className?: string
-}) {
-  const sizes = {
-    sm: 'size-8 text-xs',
-    md: 'size-10 text-sm',
-    lg: 'size-14 text-lg',
-  }
-
-  return (
-    <span
-      className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-violet-500 font-bold text-white shadow-sm',
-        sizes[size],
-        className
-      )}
-      aria-hidden
-    >
-      {getInitials(name)}
     </span>
   )
 }

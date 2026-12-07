@@ -19,17 +19,14 @@ export function Card({
   )
 }
 
-export function CardHeader({
-  title,
-  subtitle,
-  action,
-  icon,
-}: {
+type TypeCardHeader = {
   title: string
   subtitle?: string
   action?: ReactNode
   icon?: ReactNode
-}) {
+}
+
+export function CardHeader({ title, subtitle, action, icon }: TypeCardHeader) {
   return (
     <div className='flex items-start justify-between gap-3'>
       <div className='flex items-start gap-3'>
@@ -39,10 +36,10 @@ export function CardHeader({
           </span>
         )}
         <div>
-          <h2 className='text-base font-bold tracking-tight text-ink'>{title}</h2>
-          {subtitle && (
-            <p className='mt-0.5 text-xs text-muted'>{subtitle}</p>
-          )}
+          <h2 className='text-base font-bold tracking-tight text-ink'>
+            {title}
+          </h2>
+          {subtitle && <p className='mt-0.5 text-xs text-muted'>{subtitle}</p>}
         </div>
       </div>
       {action}

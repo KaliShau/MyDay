@@ -19,10 +19,9 @@ export class ApiClientError extends Error {
   }
 }
 
-/**
- * Единая точка запросов к REST API. Cookie сессии отправляется автоматически,
- * потому что запросы идут на тот же origin.
- */
+// Единая точка запросов к REST API. Cookie сессии отправляется автоматически,
+// потому что запросы идут на тот же origin.
+
 export async function apiRequest<T>(
   path: string,
   init: RequestInit = {}
@@ -32,7 +31,9 @@ export async function apiRequest<T>(
     cache: 'no-store',
     credentials: 'same-origin',
     headers: {
-      ...(init.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(init.body === undefined
+        ? {}
+        : { 'Content-Type': 'application/json' }),
       ...init.headers,
     },
   })

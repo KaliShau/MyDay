@@ -1,9 +1,6 @@
-import type {
-  NewsAdaptation,
-  NewsArticle,
-  NewsReaction,
-} from '@/entities/news'
+import type { NewsAdaptation, NewsArticle, NewsReaction } from '@/entities/news'
 import { apiRequest } from '@/shared/api'
+import { NEWS_API } from '@/shared/const/api.const'
 
 export interface NewsReactionResponse {
   articleId: string
@@ -25,7 +22,7 @@ export function saveNewsReaction(
   reaction: NewsReaction
 ): Promise<NewsReactionResponse> {
   return apiRequest<NewsReactionResponse>(
-    `/api/news/reactions/${article.id}`,
+    NEWS_API.saveNewReaction(article.id),
     {
       method: 'PUT',
       body: JSON.stringify({ reaction, ...snapshot(article) }),
@@ -34,7 +31,7 @@ export function saveNewsReaction(
 }
 
 export function clearNewsReaction(articleId: string): Promise<NewsAdaptation> {
-  return apiRequest<NewsAdaptation>(`/api/news/reactions/${articleId}`, {
+  return apiRequest<NewsAdaptation>(NEWS_API.clearNewsReaction(articleId), {
     method: 'DELETE',
   })
 }

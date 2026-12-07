@@ -70,8 +70,9 @@ export function LoginForm() {
       </Button>
 
       <p className='text-center text-xs text-muted'>
-        Демо-доступ: <span className='font-medium text-ink'>demo@myday.local</span>{' '}
-        / <span className='font-medium text-ink'>demo12345</span>
+        Демо-доступ:{' '}
+        <span className='font-medium text-ink'>demo@myday.local</span> /{' '}
+        <span className='font-medium text-ink'>demo12345</span>
       </p>
     </form>
   )

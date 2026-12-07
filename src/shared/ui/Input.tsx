@@ -9,19 +9,14 @@ import { cn } from '@/shared/lib/cn'
 const CONTROL =
   'w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink shadow-xs outline-none transition placeholder:text-muted/60 focus:border-accent focus:ring-4 focus:ring-accent/10 disabled:opacity-60'
 
-export function Field({
-  label,
-  hint,
-  error,
-  children,
-  className,
-}: {
+type TypeField = {
   label?: string
   hint?: string
   error?: string | null
   children: ReactNode
   className?: string
-}) {
+}
+export function Field({ label, hint, error, children, className }: TypeField) {
   return (
     <label className={cn('flex flex-col gap-1.5', className)}>
       {label && (

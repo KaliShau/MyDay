@@ -1,19 +1,21 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/cn'
 
+type TypeEmptyState = {
+  icon?: ReactNode
+  title: string
+  description?: string
+  action?: ReactNode
+  className?: string
+}
+
 export function EmptyState({
   icon,
   title,
   description,
   action,
   className,
-}: {
-  icon?: ReactNode
-  title: string
-  description?: string
-  action?: ReactNode
-  className?: string
-}) {
+}: TypeEmptyState) {
   return (
     <div
       className={cn(

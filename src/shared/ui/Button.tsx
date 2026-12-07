@@ -1,9 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react'
 import { cn } from '@/shared/lib/cn'
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'soft'
-type ButtonSize = 'sm' | 'md' | 'lg' | 'icon'
-
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
     'bg-accent text-white shadow-sm hover:bg-accent-strong active:translate-y-px disabled:hover:bg-accent',
@@ -14,6 +11,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
     'border border-transparent bg-danger-soft text-danger hover:bg-danger hover:text-white',
   soft: 'bg-accent-soft text-accent hover:bg-accent hover:text-white',
 }
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'soft'
+type ButtonSize = 'sm' | 'md' | 'lg' | 'icon'
 
 const SIZES: Record<ButtonSize, string> = {
   sm: 'h-8 rounded-xl px-3 text-xs',

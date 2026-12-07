@@ -524,7 +524,8 @@ function parseTopicsJson(value: string): string[] {
 function parseWeights(value: string): Record<string, number> {
   try {
     const parsed: unknown = JSON.parse(value)
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
+      return {}
 
     const weights: Record<string, number> = {}
     for (const [topic, weight] of Object.entries(parsed)) {
@@ -566,7 +567,9 @@ export function getNewsAdaptation(userId: string): NewsAdaptation {
 
   const rows = listReactionRows(userId)
   const preference = getDb()
-    .prepare('SELECT weights, updated_at FROM news_preferences WHERE user_id = ?')
+    .prepare(
+      'SELECT weights, updated_at FROM news_preferences WHERE user_id = ?'
+    )
     .get(userId) as unknown as PreferenceRow | undefined
 
   const weights = preference ? parseWeights(preference.weights) : {}
@@ -618,9 +621,10 @@ function recomputePreferences(userId: string): void {
     for (const topic of parseTopicsJson(row.topics)) {
       const delta = row.reaction === 'like' ? LIKE_WEIGHT : DISLIKE_WEIGHT
       const next = (weights[topic] ?? 0) + delta
-      weights[topic] = Math.round(
-        Math.max(-MAX_TOPIC_WEIGHT, Math.min(MAX_TOPIC_WEIGHT, next)) * 100
-      ) / 100
+      weights[topic] =
+        Math.round(
+          Math.max(-MAX_TOPIC_WEIGHT, Math.min(MAX_TOPIC_WEIGHT, next)) * 100
+        ) / 100
     }
   }
 
@@ -760,10 +764,7 @@ function articleScore(
   return { score, reasons: [...new Set(reasons)].slice(0, 4) }
 }
 
-function diversify(
-  articles: NewsArticle[],
-  limit: number
-): NewsArticle[] {
+function diversify(articles: NewsArticle[], limit: number): NewsArticle[] {
   const picked: NewsArticle[] = []
   const perSource = new Map<string, number>()
 
@@ -789,7 +790,7 @@ export async function getNewsFeed(
   options: { date?: string; limit?: number } = {}
 ): Promise<NewsFeed> {
   const user = getUserById(userId)
-  const limit = options.limit ?? 24
+  const limit = options.limit ?? 6
   const date = options.date ?? todayDateOnly()
   const adaptation = getNewsAdaptation(userId)
   const raw = await getRawFeed()

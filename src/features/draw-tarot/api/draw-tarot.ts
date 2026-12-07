@@ -1,5 +1,6 @@
 import type { TarotDraw } from '@/entities/extras'
 import { apiRequest } from '@/shared/api'
+import { TAROT_API } from '@/shared/const/api.const'
 
 export interface TarotResponse {
   draw: TarotDraw
@@ -7,7 +8,7 @@ export interface TarotResponse {
 }
 
 export function drawTarot(date: string): Promise<TarotResponse> {
-  return apiRequest<TarotResponse>('/api/extras/tarot', {
+  return apiRequest<TarotResponse>(TAROT_API.drawTarot(), {
     method: 'POST',
     body: JSON.stringify({ date }),
   })
