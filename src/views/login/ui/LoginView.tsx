@@ -23,7 +23,6 @@ export function LoginView() {
           </div>
 
           <div className='rounded-3xl border border-line bg-surface/90 p-6 shadow-[0_24px_60px_-38px_rgba(20,20,45,0.45)] backdrop-blur-sm sm:p-8'>
-            <Badge tone='accent'>вход по email</Badge>
             <h2 className='mt-3 text-2xl font-black tracking-tight text-ink'>
               С возвращением
             </h2>

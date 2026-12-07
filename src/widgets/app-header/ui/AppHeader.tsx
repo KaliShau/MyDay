@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { UserProfile } from '@/entities/user'
 import { LogoutButton } from '@/features/logout'
 import { Avatar, Badge } from '@/shared/ui'
+import { formatYears } from '@/shared/lib/format-years'
 
 export function AppHeader({ user }: { user: UserProfile }) {
   return (
@@ -34,7 +35,7 @@ export function AppHeader({ user }: { user: UserProfile }) {
             </div>
           </div>
           <Badge tone='accent' className='hidden md:inline-flex'>
-            {user.age} лет · {user.zodiac.symbol} {user.zodiac.name}
+            {formatYears(user.age)} · {user.zodiac.symbol} {user.zodiac.name}
           </Badge>
           <LogoutButton />
         </div>

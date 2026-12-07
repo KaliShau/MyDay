@@ -1,14 +1,14 @@
 import { calculateAge, getZodiacSign, todayDateOnly } from '@/shared/lib/date'
 import type { UserProfile } from '@/entities/user'
-import { getDb, isUniqueViolation } from './db'
-import { ApiError } from './http'
+import { getDb, isUniqueViolation } from '../db'
+import { ApiError } from '../http'
 import {
   parseBirthDate,
   parseEmail,
   parseInterests,
   parseString,
   parseTimezone,
-} from './validation'
+} from '../validation'
 
 interface UserRow {
   id: string

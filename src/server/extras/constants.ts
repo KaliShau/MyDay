@@ -1,26 +1,16 @@
-import { randomInt } from 'node:crypto'
-import type {
-  DiceHistory,
-  DiceRoll,
-  ExtrasView,
-  Horoscope,
-  TarotCard,
-  TarotDraw,
-} from '@/entities/extras'
-import type { ZodiacKey, ZodiacSign } from '@/shared/lib/date'
-import { getDb } from './db'
-import { getUserById } from './users'
+import type { TarotCard } from '@/entities/extras'
+import type { ZodiacKey } from '@/shared/lib/date'
 
-const HOROSCOPE_DISCLAIMER =
+export const HOROSCOPE_DISCLAIMER =
   'Гороскоп, установка, карта Таро и кубик — развлекательный контент, а не предсказание и не совет.'
 
-const TAROT_RULE =
+export const TAROT_RULE =
   'Карта дня вытягивается один раз на выбранную дату и сохраняется. Повторное нажатие в тот же день показывает ту же карту — это правило против «перебрасывания» до нужного результата.'
 
-const DICE_RULE =
+export const DICE_RULE =
   'Кубик можно бросать сколько угодно раз. Каждый бросок сохраняется в истории выбранного дня; в панели показываются последние 20 результатов.'
 
-const AFFIRMATIONS = [
+export const AFFIRMATIONS = [
   'Я выбираю темп, в котором могу быть внимательным к себе.',
   'Сегодня достаточно одного небольшого шага.',
   'Я могу изменить план, не теряя направления.',
@@ -35,7 +25,7 @@ const AFFIRMATIONS = [
   'Спокойствие — тоже продуктивное состояние.',
 ]
 
-const ADVICE = [
+export const ADVICE = [
   'Оставьте в расписании окно без задач: оно пригодится больше, чем кажется.',
   'Сначала разберитесь с одним делом, которое давно висит.',
   'Проверьте факты перед тем, как принимать решение.',
@@ -46,7 +36,7 @@ const ADVICE = [
   'Проведите хотя бы двадцать минут без экрана.',
 ]
 
-const LUCKY_COLORS = [
+export const LUCKY_COLORS = [
   'лавандовый',
   'тёплый песочный',
   'морской',
@@ -58,7 +48,7 @@ const LUCKY_COLORS = [
   'мятный',
 ]
 
-const HOROSCOPE: Record<ZodiacKey, string[]> = {
+export const HOROSCOPE: Record<ZodiacKey, string[]> = {
   capricorn: [
     'День располагает к спокойной работе над длинной дистанцией. Не пытайтесь ускорить процесс — важнее сохранить устойчивость.',
     'Вам легче, чем обычно, отделять главное от шума. Используйте это, чтобы закрыть вопрос, который откладывался.',
@@ -133,312 +123,27 @@ const HOROSCOPE: Record<ZodiacKey, string[]> = {
   ],
 }
 
-const TAROT_CARDS: TarotCard[] = [
-  {
-    key: 'fool',
-    name: 'Шут',
-    symbol: '0',
-    upright: 'Свобода начать с нуля, любопытство и открытость новому опыту.',
-    reversed: 'Разбрасываться возможностями или делать шаг без базовой опоры.',
-  },
-  {
-    key: 'magician',
-    name: 'Маг',
-    symbol: 'I',
-    upright: 'У вас есть инструменты и навыки, чтобы собрать задуманное в действие.',
-    reversed: 'Манипуляция, разговоры вместо дела или недооценка ресурсов.',
-  },
-  {
-    key: 'high-priestess',
-    name: 'Верховная жрица',
-    symbol: 'II',
-    upright: 'Полезно прислушаться к интуиции и не раскрывать все планы раньше времени.',
-    reversed: 'Сомнение в себе, потеря контакта с внутренним знанием.',
-  },
-  {
-    key: 'empress',
-    name: 'Императрица',
-    symbol: 'III',
-    upright: 'Забота, творчество и рост через бережное отношение к себе и делу.',
-    reversed: 'Гиперопека, застой или нехватка ресурса для заботы о близких.',
-  },
-  {
-    key: 'emperor',
-    name: 'Император',
-    symbol: 'IV',
-    upright: 'Структура, границы и ответственность помогают навести порядок.',
-    reversed: 'Жёсткость, борьба за контроль или сопротивление правилам.',
-  },
-  {
-    key: 'hierophant',
-    name: 'Иерофант',
-    symbol: 'V',
-    upright: 'Опыт наставника, правила и проверенные способы действия.',
-    reversed: 'Формальность, догма или необходимость найти свой путь вместо чужого.',
-  },
-  {
-    key: 'lovers',
-    name: 'Влюблённые',
-    symbol: 'VI',
-    upright: 'Выбор из ценностей и соединение того, что дополняет друг друга.',
-    reversed: 'Раздвоенность, неясные договорённости или выбор из страха.',
-  },
-  {
-    key: 'chariot',
-    name: 'Колесница',
-    symbol: 'VII',
-    upright: 'Направленная воля и движение к цели, когда руль в ваших руках.',
-    reversed: 'Спешка, распыление или потеря контроля над направлением.',
-  },
-  {
-    key: 'strength',
-    name: 'Сила',
-    symbol: 'VIII',
-    upright: 'Мягкая настойчивость и умение управлять импульсами без подавления.',
-    reversed: 'Страх, усталость или попытка силой решить то, что требует терпения.',
-  },
-  {
-    key: 'hermit',
-    name: 'Отшельник',
-    symbol: 'IX',
-    upright: 'Пауза, уединение и поиск собственного ответа вместо готового.',
-    reversed: 'Изоляция или уход от контакта, когда помощь уже нужна.',
-  },
-  {
-    key: 'wheel',
-    name: 'Колесо фортуны',
-    symbol: 'X',
-    upright: 'Ситуация меняется; используйте момент, а не держитесь за старое.',
-    reversed: 'Сопротивление переменам или ощущение, что цикл повторяется.',
-  },
-  {
-    key: 'justice',
-    name: 'Справедливость',
-    symbol: 'XI',
-    upright: 'Честная оценка, ответственность и последствия поступков.',
-    reversed: 'Субъективность, непрозрачные условия или отказ признать факты.',
-  },
-  {
-    key: 'hanged-man',
-    name: 'Повешенный',
-    symbol: 'XII',
-    upright: 'Смена ракурса и добровольная пауза дают новый взгляд на задачу.',
-    reversed: 'Застревание в ожидании или сопротивление необходимой паузе.',
-  },
-  {
-    key: 'death',
-    name: 'Смерть',
-    symbol: 'XIII',
-    upright: 'Завершение одного этапа, чтобы начался другой. Это не буквальная потеря.',
-    reversed: 'Страх отпустить старое, из-за чего переход затягивается.',
-  },
-  {
-    key: 'temperance',
-    name: 'Умеренность',
-    symbol: 'XIV',
-    upright: 'Баланс, дозировка и терпеливое сведение противоположностей.',
-    reversed: 'Крайности, перегрузка или потеря чувства меры.',
-  },
-  {
-    key: 'devil',
-    name: 'Дьявол',
-    symbol: 'XV',
-    upright: 'Проверьте, что держит вас: привычка, страх или чужие ожидания.',
-    reversed: 'Освобождение от зависимости и возвращение себе выбора.',
-  },
-  {
-    key: 'tower',
-    name: 'Башня',
-    symbol: 'XVI',
-    upright: 'Резкое прояснение, которое разрушает неработающую конструкцию.',
-    reversed: 'Оттягивание неизбежного изменения или страх перемен.',
-  },
-  {
-    key: 'star',
-    name: 'Звезда',
-    symbol: 'XVII',
-    upright: 'Надежда, ясный ориентир и восстановление после трудного периода.',
-    reversed: 'Разочарование или потеря веры в собственный план.',
-  },
-  {
-    key: 'moon',
-    name: 'Луна',
-    symbol: 'XVIII',
-    upright: 'Не всё очевидно; проверьте факты и не принимайте решения на тумане.',
-    reversed: 'Туман рассеивается, скрытое становится яснее.',
-  },
-  {
-    key: 'sun',
-    name: 'Солнце',
-    symbol: 'XIX',
-    upright: 'Ясность, радость и заслуженное признание результата.',
-    reversed: 'Усталость, отсрочка радости или ожидание чужого одобрения.',
-  },
-  {
-    key: 'judgement',
-    name: 'Суд',
-    symbol: 'XX',
-    upright: 'Честный пересмотр прошлого и решение, которое давно назрело.',
-    reversed: 'Самокритика, застревание в старых выводах.',
-  },
-  {
-    key: 'world',
-    name: 'Мир',
-    symbol: 'XXI',
-    upright: 'Завершённый цикл и возможность перейти на новый уровень.',
-    reversed: 'Незакрытый этап, который не даёт двигаться дальше.',
-  },
+export const TAROT_CARDS: TarotCard[] = [
+  { key: 'fool', name: 'Шут', symbol: '0', upright: 'Свобода начать с нуля, любопытство и открытость новому опыту.', reversed: 'Разбрасываться возможностями или делать шаг без базовой опоры.' },
+  { key: 'magician', name: 'Маг', symbol: 'I', upright: 'У вас есть инструменты и навыки, чтобы собрать задуманное в действие.', reversed: 'Манипуляция, разговоры вместо дела или недооценка ресурсов.' },
+  { key: 'high-priestess', name: 'Верховная жрица', symbol: 'II', upright: 'Полезно прислушаться к интуиции и не раскрывать все планы раньше времени.', reversed: 'Сомнение в себе, потеря контакта с внутренним знанием.' },
+  { key: 'empress', name: 'Императрица', symbol: 'III', upright: 'Забота, творчество и рост через бережное отношение к себе и делу.', reversed: 'Гиперопека, застой или нехватка ресурса для заботы о близких.' },
+  { key: 'emperor', name: 'Император', symbol: 'IV', upright: 'Структура, границы и ответственность помогают навести порядок.', reversed: 'Жёсткость, борьба за контроль или сопротивление правилам.' },
+  { key: 'hierophant', name: 'Иерофант', symbol: 'V', upright: 'Опыт наставника, правила и проверенные способы действия.', reversed: 'Формальность, догма или необходимость найти свой путь вместо чужого.' },
+  { key: 'lovers', name: 'Влюблённые', symbol: 'VI', upright: 'Выбор из ценностей и соединение того, что дополняет друг друга.', reversed: 'Раздвоенность, неясные договорённости или выбор из страха.' },
+  { key: 'chariot', name: 'Колесница', symbol: 'VII', upright: 'Направленная воля и движение к цели, когда руль в ваших руках.', reversed: 'Спешка, распыление или потеря контроля над направлением.' },
+  { key: 'strength', name: 'Сила', symbol: 'VIII', upright: 'Мягкая настойчивость и умение управлять импульсами без подавления.', reversed: 'Страх, усталость или попытка силой решить то, что требует терпения.' },
+  { key: 'hermit', name: 'Отшельник', symbol: 'IX', upright: 'Пауза, уединение и поиск собственного ответа вместо готового.', reversed: 'Изоляция или уход от контакта, когда помощь уже нужна.' },
+  { key: 'wheel', name: 'Колесо фортуны', symbol: 'X', upright: 'Ситуация меняется; используйте момент, а не держитесь за старое.', reversed: 'Сопротивление переменам или ощущение, что цикл повторяется.' },
+  { key: 'justice', name: 'Справедливость', symbol: 'XI', upright: 'Честная оценка, ответственность и последствия поступков.', reversed: 'Субъективность, непрозрачные условия или отказ признать факты.' },
+  { key: 'hanged-man', name: 'Повешенный', symbol: 'XII', upright: 'Смена ракурса и добровольная пауза дают новый взгляд на задачу.', reversed: 'Застревание в ожидании или сопротивление необходимой паузе.' },
+  { key: 'death', name: 'Смерть', symbol: 'XIII', upright: 'Завершение одного этапа, чтобы начался другой. Это не буквальная потеря.', reversed: 'Страх отпустить старое, из-за чего переход затягивается.' },
+  { key: 'temperance', name: 'Умеренность', symbol: 'XIV', upright: 'Баланс, дозировка и терпеливое сведение противоположностей.', reversed: 'Крайности, перегрузка или потеря чувства меры.' },
+  { key: 'devil', name: 'Дьявол', symbol: 'XV', upright: 'Проверьте, что держит вас: привычка, страх или чужие ожидания.', reversed: 'Освобождение от зависимости и возвращение себе выбора.' },
+  { key: 'tower', name: 'Башня', symbol: 'XVI', upright: 'Резкое прояснение, которое разрушает неработающую конструкцию.', reversed: 'Оттягивание неизбежного изменения или страх перемен.' },
+  { key: 'star', name: 'Звезда', symbol: 'XVII', upright: 'Надежда, ясный ориентир и восстановление после трудного периода.', reversed: 'Разочарование или потеря веры в собственный план.' },
+  { key: 'moon', name: 'Луна', symbol: 'XVIII', upright: 'Не всё очевидно; проверьте факты и не принимайте решения на тумане.', reversed: 'Туман рассеивается, скрытое становится яснее.' },
+  { key: 'sun', name: 'Солнце', symbol: 'XIX', upright: 'Ясность, радость и заслуженное признание результата.', reversed: 'Усталость, отсрочка радости или ожидание чужого одобрения.' },
+  { key: 'judgement', name: 'Суд', symbol: 'XX', upright: 'Честный пересмотр прошлого и решение, которое давно назрело.', reversed: 'Самокритика, застревание в старых выводах.' },
+  { key: 'world', name: 'Мир', symbol: 'XXI', upright: 'Завершённый цикл и возможность перейти на новый уровень.', reversed: 'Незакрытый этап, который не даёт двигаться дальше.' },
 ]
-
-interface TarotRow {
-  date: string
-  card_key: string
-  reversed: number
-  created_at: string
-}
-
-interface DiceRow {
-  id: string
-  date: string
-  value: number
-  created_at: string
-}
-
-function hashString(value: string): number {
-  let hash = 2166136261
-  for (let index = 0; index < value.length; index++) {
-    hash ^= value.charCodeAt(index)
-    hash = Math.imul(hash, 16777619)
-  }
-  return hash >>> 0
-}
-
-function pick<T>(items: T[], value: string): T {
-  return items[hashString(value) % items.length]
-}
-
-export function getHoroscope(zodiac: ZodiacSign, date: string): Horoscope {
-  const general = pick(
-    HOROSCOPE[zodiac.key],
-    `${zodiac.key}:${date}:general`
-  )
-  const advice = pick(ADVICE, `${zodiac.key}:${date}:advice`)
-  const affirmation = pick(
-    AFFIRMATIONS,
-    `${zodiac.key}:${date}:affirmation`
-  )
-  const energy = 1 + (hashString(`${zodiac.key}:${date}:energy`) % 5)
-  const luckyNumber = 1 + (hashString(`${zodiac.key}:${date}:number`) % 9)
-  const luckyColor = pick(LUCKY_COLORS, `${zodiac.key}:${date}:color`)
-
-  return {
-    date,
-    zodiac,
-    general,
-    advice,
-    affirmation,
-    energy,
-    luckyNumber,
-    luckyColor,
-    disclaimer: HOROSCOPE_DISCLAIMER,
-  }
-}
-
-export function getTarotDraw(userId: string, date: string): TarotDraw | null {
-  const row = getDb()
-    .prepare(
-      'SELECT date, card_key, reversed, created_at FROM tarot_draws WHERE user_id = ? AND date = ?'
-    )
-    .get(userId, date) as unknown as TarotRow | undefined
-
-  if (!row) return null
-
-  const card = TAROT_CARDS.find(item => item.key === row.card_key)
-  if (!card) return null
-
-  const reversed = row.reversed === 1
-  return {
-    date: row.date,
-    card,
-    reversed,
-    meaning: reversed ? card.reversed : card.upright,
-    drawnAt: row.created_at,
-    rule: TAROT_RULE,
-  }
-}
-
-export function drawTarot(userId: string, date: string): TarotDraw {
-  getUserById(userId)
-
-  const existing = getTarotDraw(userId, date)
-  if (existing) return existing
-
-  const card = pick(TAROT_CARDS, `${userId}:${date}:tarot`)
-  const reversed =
-    hashString(`${userId}:${date}:${card.key}:reversed`) % 2 === 1
-
-  getDb()
-    .prepare(
-      `INSERT INTO tarot_draws (user_id, date, card_key, reversed, created_at)
-       VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT(user_id, date) DO NOTHING`
-    )
-    .run(userId, date, card.key, reversed ? 1 : 0, new Date().toISOString())
-
-  const saved = getTarotDraw(userId, date)
-  if (!saved) throw new Error('Не удалось сохранить карту Таро')
-  return saved
-}
-
-export function getDiceHistory(userId: string, date: string): DiceHistory {
-  const rows = getDb()
-    .prepare(
-      `SELECT id, date, value, created_at FROM dice_rolls
-       WHERE user_id = ? AND date = ?
-       ORDER BY created_at DESC
-       LIMIT 20`
-    )
-    .all(userId, date) as unknown as DiceRow[]
-
-  const rolls: DiceRoll[] = rows.map(row => ({
-    id: row.id,
-    date: row.date,
-    value: row.value,
-    createdAt: row.created_at,
-  }))
-
-  return { date, rolls, rule: DICE_RULE }
-}
-
-export function rollDice(userId: string, date: string): DiceRoll {
-  getUserById(userId)
-  const value = randomInt(1, 7)
-  const roll: DiceRoll = {
-    id: crypto.randomUUID(),
-    date,
-    value,
-    createdAt: new Date().toISOString(),
-  }
-
-  getDb()
-    .prepare(
-      'INSERT INTO dice_rolls (id, user_id, date, value, created_at) VALUES (?, ?, ?, ?, ?)'
-    )
-    .run(roll.id, userId, roll.date, roll.value, roll.createdAt)
-
-  return roll
-}
-
-export function getExtrasView(userId: string, date: string): ExtrasView {
-  const user = getUserById(userId)
-
-  return {
-    date,
-    horoscope: getHoroscope(user.zodiac, date),
-    tarot: getTarotDraw(userId, date),
-    tarotRule: TAROT_RULE,
-    dice: getDiceHistory(userId, date),
-  }
-}
-
-export { DICE_RULE, HOROSCOPE_DISCLAIMER, TAROT_RULE }

@@ -2,6 +2,7 @@ import type { UserProfile } from '@/entities/user'
 import { EditInterestsForm } from '@/features/edit-interests'
 import { Avatar, Badge, Card, CardHeader } from '@/shared/ui'
 import { formatDateLong } from '@/shared/lib/date'
+import { formatYears } from '@/shared/lib/format-years'
 
 export function ProfilePanel({ user }: { user: UserProfile }) {
   return (
@@ -10,7 +11,11 @@ export function ProfilePanel({ user }: { user: UserProfile }) {
         title='Профиль'
         subtitle='Возраст и знак зодиака считаются автоматически'
         icon='☺'
-        action={<Badge tone='accent'>{user.age} лет</Badge>}
+        action={
+          <Badge tone='accent' className='text-center'>
+            {formatYears(user.age)}
+          </Badge>
+        }
       />
 
       <div className='mt-5 flex items-center gap-3'>
@@ -23,7 +28,6 @@ export function ProfilePanel({ user }: { user: UserProfile }) {
           </p>
         </div>
       </div>
-
       <dl className='mt-5 space-y-2 text-xs'>
         <div className='flex items-center justify-between gap-3 rounded-xl bg-surface-muted/60 px-3 py-2'>
           <dt className='text-muted'>Дата рождения</dt>
@@ -38,7 +42,6 @@ export function ProfilePanel({ user }: { user: UserProfile }) {
           </dd>
         </div>
       </dl>
-
       <div className='mt-5'>
         <p className='text-xs font-semibold text-ink/80'>Интересы</p>
         <EditInterestsForm

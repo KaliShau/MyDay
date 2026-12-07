@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
   --background: #f7f6f2;
@@ -63,7 +63,7 @@
 }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -74,7 +74,7 @@ html {
 
 body {
   min-height: 100%;
-  background:
+  /* background:
     radial-gradient(
       1100px 560px at 12% -8%,
       color-mix(in srgb, var(--accent) 13%, transparent),
@@ -85,7 +85,7 @@ body {
       color-mix(in srgb, #f472b6 10%, transparent),
       transparent 58%
     ),
-    var(--background);
+    var(--background); */
   color: var(--ink);
   font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
