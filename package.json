@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "db:seed": "node scripts/seed.mjs",
+    "test:api": "node scripts/api-smoke.mjs"
   },
   "dependencies": {
     "next": "16.5.0",
